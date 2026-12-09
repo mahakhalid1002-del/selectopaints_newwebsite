@@ -10,7 +10,8 @@ const ContactSection: React.FC = () => {
     message: ""
   });
   const [loading, setLoading] = useState(false);
-  const [status, setStatus] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
+  const [status, setStatus] = useState<{ type: 'success' | 'error' | 'pending'; text: string } | null>(null);
+  const [honeypot, setHoneypot] = useState('');
   const isPage = useLocation().pathname === '/contact';
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
@@ -23,35 +24,68 @@ const ContactSection: React.FC = () => {
     window.location.href = href;
   };
 
+  const contactApiUrl = () => {
+    const configured = String(import.meta.env.VITE_API_URL || '').trim().replace(/\/$/, '');
+    const pageHost = window.location.hostname;
+    const onLocalPage = pageHost === 'localhost' || pageHost === '127.0.0.1';
+    if (configured) {
+      try {
+        const target = new URL(configured);
+        const targetIsLocal = target.hostname === 'localhost' || target.hostname === '127.0.0.1';
+        if (targetIsLocal && !onLocalPage) return null;
+        return configured;
+      } catch {
+        return null;
+      }
+    }
+    return onLocalPage ? 'http://localhost:5000' : null;
+  };
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    setLoading(true);
-    setStatus(null);
-
-    try {
-      const apiUrl = import.meta.env.VITE_API_URL || "http://localhost:5000";
-      const res = await fetch(`${apiUrl}/api/contact`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(formData),
-        signal: AbortSignal.timeout(4000),
-      });
-
-      if (res.ok) {
-        setStatus({ type: "success", text: "Message sent. We'll get back to you soon." });
-        setFormData({ name: "", email: "", subject: "", message: "" });
-        return;
-      }
-    } catch {
-      // The mail server is unavailable, so the email app takes over below.
-    } finally {
-      setLoading(false);
+    if (honeypot.trim()) {
+      setStatus({ type: 'success', text: "Message sent. We'll get back to you soon." });
+      setFormData({ name: '', email: '', subject: '', message: '' });
+      return;
     }
 
+    setLoading(true);
+    setStatus(null);
+    const apiUrl = contactApiUrl();
+
+    if (apiUrl) {
+      try {
+        const res = await fetch(`${apiUrl}/api/contact`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ ...formData, website: honeypot }),
+          signal: AbortSignal.timeout(8000),
+        });
+        const data = await res.json().catch(() => ({}));
+
+        if (res.ok) {
+          setStatus({ type: 'success', text: "Message sent. We'll get back to you soon." });
+          setFormData({ name: '', email: '', subject: '', message: '' });
+          setLoading(false);
+          return;
+        }
+
+        setStatus({
+          type: 'error',
+          text: typeof data.error === 'string' ? data.error : 'We could not send your message. Please call us or try again.',
+        });
+        setLoading(false);
+        return;
+      } catch {
+        // The contact server is unreachable, so the mail app is the remaining path.
+      }
+    }
+
+    setLoading(false);
     openMailApp();
     setStatus({
-      type: "success",
-      text: "Your email app opened with this message. Press send there to reach Selecto Paints.",
+      type: 'pending',
+      text: 'The site could not deliver this message. Your email app should open — press send there to reach Selecto Paints.',
     });
   };
 
@@ -75,6 +109,16 @@ const ContactSection: React.FC = () => {
           <div className="rounded-xl bg-white p-5 shadow-md">
             <h3 className="mb-4 text-center text-lg font-semibold text-gray-800">Send Us a Message</h3>
             <form onSubmit={handleSubmit} className="space-y-3">
+              <input
+                type="text"
+                name="website"
+                value={honeypot}
+                onChange={(event) => setHoneypot(event.target.value)}
+                tabIndex={-1}
+                autoComplete="off"
+                aria-hidden="true"
+                className="absolute left-[-9999px] h-0 w-0 opacity-0"
+              />
               <div className="grid grid-cols-1 gap-3 lg:grid-cols-2">
                 <div>
                   <label htmlFor="name" className="mb-1 block text-sm font-medium text-gray-700">
@@ -147,7 +191,11 @@ const ContactSection: React.FC = () => {
               {status && (
                 <p
                   className={`text-center text-sm font-medium ${
-                    status.type === "success" ? "text-green-700" : "text-red-600"
+                    status.type === "success"
+                      ? "text-green-700"
+                      : status.type === "pending"
+                        ? "text-amber-800"
+                        : "text-red-600"
                   }`}
                   role="status"
                 >

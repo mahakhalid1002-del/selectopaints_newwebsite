@@ -1,3 +1,5 @@
+# Do not run this file as a public service. The upload route below has no login,
+# no file-type check, and returns internal errors to the caller. It stays commented out.
 # import os
 # from fastapi import FastAPI, File, UploadFile, HTTPException
 # from fastapi.middleware.cors import CORSMiddleware
