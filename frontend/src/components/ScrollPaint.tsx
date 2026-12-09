@@ -49,7 +49,7 @@ const ScrollPaint: React.FC = () => {
   return (
     <section
       ref={sectionRef}
-      className={reduced ? 'bg-white py-12 md:py-14' : 'relative h-[180vh] bg-white'}
+      className={reduced ? 'print:hidden bg-white py-12 md:py-14' : 'print:hidden relative h-[180vh] bg-white'}
       aria-label="Paint reveal"
     >
       <div className={reduced ? 'container mx-auto max-w-5xl px-4 md:px-8' : 'sticky top-24 container mx-auto max-w-5xl px-4 py-6 md:top-28 md:px-8'}>

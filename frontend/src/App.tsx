@@ -4,6 +4,8 @@ import Header from './components/Header';
 import Footer from './components/Footer';
 import HomePage from './pages/HomePage';
 import ProductsPage from './pages/ProductsPage';
+import ProductDetailPage from './pages/ProductDetailPage';
+import TechnicalDataSheetPage from './pages/TechnicalDataSheetPage';
 import AboutPage from './pages/AboutPage';
 import PalettesPage from './pages/PalettesPage';
 import InspirationPage from './pages/InspirationPage';
@@ -21,6 +23,8 @@ function App() {
         <ScrollToTop /> 
         <Routes>
           <Route path="/" element={<HomePage />} />
+          <Route path="/products/:productId/how-to-use" element={<TechnicalDataSheetPage />} />
+          <Route path="/products/:productId" element={<ProductDetailPage />} />
           <Route path="/products" element={<ProductsPage />} />
           <Route path="/about" element={<AboutPage />} />
           <Route path="/palettes" element={<PalettesPage />} />

@@ -332,6 +332,8 @@ export const products: Product[] = [
   },
 ];
 
+export const getProductById = (id: string) => products.find((product) => product.id === id);
+
 export const getPremiumProducts = () => products.filter((product) => product.series === 'premium');
 export const getWoodProducts = () => products.filter((product) => product.series === 'wood');
 export const getGoldProducts = () => products.filter((product) => product.series === 'gold');
