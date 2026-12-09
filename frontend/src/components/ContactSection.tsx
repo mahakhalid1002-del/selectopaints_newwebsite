@@ -19,7 +19,7 @@ const ContactSection: React.FC = () => {
 
   const openMailApp = () => {
     const body = `Name: ${formData.name}\nEmail: ${formData.email}\n\n${formData.message}`;
-    const href = `mailto:info@selectopaints.com?subject=${encodeURIComponent(formData.subject)}&body=${encodeURIComponent(body)}`;
+    const href = `mailto:selectopaints@gmail.com?subject=${encodeURIComponent(formData.subject)}&body=${encodeURIComponent(body)}`;
     window.location.href = href;
   };
 
@@ -183,7 +183,7 @@ const ContactSection: React.FC = () => {
               <div>
                 <Mail className="mx-auto mb-1 h-5 w-5" />
                 <h4 className="font-semibold">Email</h4>
-                <p className="text-gray-600">info@selectopaints.com</p>
+                <p className="text-gray-600">selectopaints@gmail.com</p>
               </div>
             </div>
 
