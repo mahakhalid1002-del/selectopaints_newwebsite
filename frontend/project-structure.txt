@@ -1,0 +1,11 @@
+project/
+  .gitignore
+  frontend/          Vite + React site (npm run dev)
+    index.html
+    package.json
+    src/
+    public assets, Tailwind and TypeScript config
+  backend/           Express API (npm start) and Python helpers
+    server.js
+    package.json
+    main.py
